@@ -24,7 +24,7 @@ Factory overview -(http://localhost:3000/d/factory/factory-overview)
    
 4. Inspect dashboard.json for the InfluxQL queries. Stats show the latest recorded values within the selected range and may remain visible during a disconnect.
 
-## Check the math
+## KPI calculations
 
 KPIs use up to 60 accepted samples per machine since collector startup. Availability is running samples divided by accepted samples. Downtime counts five seconds per stopped sample. Output sums units. Defect rate divides rejects by output (displayed as zero for no output). OEE divides good units by ideal capacity across all accepted intervals. Missing samples are excluded, so long outages can overstate availability. These are demo metrics.
 

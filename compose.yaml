@@ -1,0 +1,32 @@
+services:
+  broker:
+    image: eclipse-mosquitto:2
+    volumes: ["./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro"]
+  db:
+    image: influxdb:1.8
+    volumes: ["history:/var/lib/influxdb"]
+    environment:
+      INFLUXDB_DB: plant
+  grafana:
+    image: grafana/grafana:11.6.1
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      NO_PROXY: db
+      no_proxy: db
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_SECURITY_DISABLE_INITIAL_ADMIN_CREATION: "true"
+    volumes:
+      - ./provisioning:/etc/grafana/provisioning:ro
+      - ./dashboard.json:/boards/dashboard.json:ro
+  collector:
+    environment: {NO_PROXY: db, no_proxy: db}
+    build: .
+    restart: on-failure
+    depends_on: [broker, db]
+  simulator:
+    build: .
+    command: python -u simulator.py
+    restart: on-failure
+    depends_on: [broker]
+volumes:
+  history:
